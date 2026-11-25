@@ -2,63 +2,51 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreMediaRequest;
+use App\Http\Resources\MediaResource;
+use App\Models\Media;
 use Illuminate\Http\Request;
 
 class MediaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $query = Media::query();
+
+        if ($request->filled('title')) {
+            $query->where('title', 'like', '%' . $request->title . '%');
+        }
+
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
+
+        return MediaResource::collection($query->paginate(10));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(StoreMediaRequest $request)
     {
-        //
+        $media = Media::create($request->validated());
+        return (new MediaResource($media))->response()->setStatusCode(201);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function show($id)
     {
-        //
+        $media = Media::with('users')->findOrFail($id);
+        return new MediaResource($media);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function update(StoreMediaRequest $request, $id)
     {
-        //
+        $media = Media::findOrFail($id);
+        $media->update($request->validated());
+        return new MediaResource($media);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function destroy($id)
     {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        $media = Media::findOrFail($id);
+        $media->delete();
+        return response()->json(['message' => 'Media berhasil dihapus']);
     }
 }

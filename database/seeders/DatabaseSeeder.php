@@ -2,24 +2,31 @@
 
 namespace Database\Seeders;
 
+use App\Models\Media;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Fiqri',
+            'email' => 'fiqri@mail.com',
+        ]);
+
+        Media::create([
+            'title' => 'Inception',
+            'type' => 'film',
+            'genre' => 'Sci-Fi',
+            'duration' => 148,
+        ]);
+
+        Media::create([
+            'title' => "Frieren: Beyond Journey's End",
+            'type' => 'anime',
+            'genre' => 'Adventure',
+            'episodes' => 28,
         ]);
     }
 }

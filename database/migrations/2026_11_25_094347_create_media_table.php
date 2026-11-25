@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('media', function (Blueprint $table) {
             $table->id();
+            $table->string('title')->unique();
+            $table->enum('type', ['film', 'anime']);
+            $table->string('genre');
+            $table->integer('duration')->nullable();
+            $table->integer('episodes')->nullable();
             $table->timestamps();
         });
     }

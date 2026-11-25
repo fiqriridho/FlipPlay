@@ -6,5 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Media extends Model
 {
-    //
+    protected $table = 'media';
+
+    protected $fillable = [
+        'title',
+        'type',
+        'genre',
+        'duration',
+        'episodes',
+    ];
+
+    public function users()
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
 }

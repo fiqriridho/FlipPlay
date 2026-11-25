@@ -14,6 +14,14 @@ class MediaResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'type' => $this->type,
+            'genre' => $this->genre,
+            'duration' => $this->when($this->type === 'film', "{$this->duration} menit"),
+            'episodes' => $this->when($this->type === 'anime', "{$this->episodes} episode"),
+            'collected_by' => UserResource::collection($this->whenLoaded('users')),
+        ];
     }
 }
