@@ -39,7 +39,7 @@ Buka folder `frontend/` menggunakan **Live Server** (default port `5500`) atau s
 | Role | Email | Password | Keterangan |
 | --- | --- | --- | --- |
 | `creator` | `creator@gmail.com` | `123456` | Dibuat otomatis oleh `CreatorSeeder` (akses penuh Creator Studio) |
-| `user` | Registrasi via `/api/auth/register` atau `fiqri@gmail.com` | — | Default role `user` (tidak punya akses Creator Studio) |
+| `user` | Registrasi via `/api/auth/register` atau `fiqri@gmail.com` |  `123456`  | Default role `user` (tidak punya akses Creator Studio) |
 
 ## Dokumentasi Endpoint API
 | Method | Endpoint | Auth | Role | Deskripsi |
@@ -58,4 +58,4 @@ Buka folder `frontend/` menggunakan **Live Server** (default port `5500`) atau s
 | `DELETE` | `/api/users/{user}/collection/{media}` | Ya (Bearer) | `user`, `creator` | Menghapus media dari koleksi pengguna |
 
 ## Postman Collection
-Letakkan hasil export Postman Collection (`.json`) di root folder proyek ini agar mudah diakses saat pengujian.
+Web-D4.postman_collection.json
