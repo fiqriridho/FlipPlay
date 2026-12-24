@@ -21,6 +21,8 @@ class MediaResource extends JsonResource
             'genre' => $this->genre,
             'duration' => $this->when($this->type === 'film', "{$this->duration} menit"),
             'episodes' => $this->when($this->type === 'anime', "{$this->episodes} episode"),
+            'file_path' => $this->file_path,
+            'file_url' => $this->file_path ? asset('storage/' . $this->file_path) : null,
             'collected_by' => UserResource::collection($this->whenLoaded('users')),
         ];
     }

@@ -14,6 +14,7 @@ class Media extends Model
         'genre',
         'duration',
         'episodes',
+        'file_path'
     ];
 
     public function users()

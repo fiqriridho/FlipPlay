@@ -10,12 +10,24 @@ class UserController extends Controller
 {
     public function show($id)
     {
+        if (auth('api')->id() != $id) {
+            return response()->json([
+                'message' => 'Forbidden: Anda tidak memiliki akses ke akun pengguna lain.'
+            ], 403);
+        }
+
         $user = User::with('media')->findOrFail($id);
         return new UserResource($user);
     }
 
     public function addToCollection(Request $request, User $user)
     {
+        if (auth('api')->id() != $user->id) {
+            return response()->json([
+                'message' => 'Forbidden: Anda tidak memiliki akses ke akun pengguna lain.'
+            ], 403);
+        }
+
         $request->validate([
             'media_id' => 'required|exists:media,id',
         ]);
@@ -31,6 +43,12 @@ class UserController extends Controller
 
     public function removeFromCollection(User $user, $mediaId)
     {
+        if (auth('api')->id() != $user->id) {
+            return response()->json([
+                'message' => 'Forbidden: Anda tidak memiliki akses ke akun pengguna lain.'
+            ], 403);
+        }
+
         if (!$user->media()->where('media_id', $mediaId)->exists()) {
             return response()->json(['message' => 'Media tidak ditemukan di koleksi'], 404);
         }

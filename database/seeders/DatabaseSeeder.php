@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
     {
         User::factory()->create([
             'name' => 'Fiqri',
-            'email' => 'fiqri@mail.com',
+            'email' => 'fiqri@gmail.com',
         ]);
 
         Media::create([
@@ -28,5 +28,7 @@ class DatabaseSeeder extends Seeder
             'genre' => 'Adventure',
             'episodes' => 28,
         ]);
+
+        $this->call(CreatorSeeder::class);
     }
 }
