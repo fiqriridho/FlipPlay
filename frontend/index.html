@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlipPlay — The Vibe Grid</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand" aria-label="FlipPlay Home">
+        <span class="brand-red">Flip</span><span>Play</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="creator.html" id="creator-studio-menu" class="hidden">Creator Studio</a>
+        </nav>
+        <div class="nav-auth">
+          <div id="nav-guest" class="nav-auth">
+            <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+            <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+          </div>
+          <div id="nav-user" class="nav-auth hidden">
+            <span id="nav-user-label" style="font-size: 0.88rem; color: #d1d5db;"></span>
+            <span id="nav-role-badge" class="role-badge"></span>
+            <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div class="hero-inner">
+        <p class="hero-kicker">FlipPlay Original</p>
+        <h1 class="hero-title">Watch. <span>Feel.</span> Repeat.</h1>
+        <p class="hero-subtitle">
+          Jelajahi katalog film dan anime FlipPlay yang terhubung langsung ke REST API Laravel.
+        </p>
+        <div class="hero-actions">
+          <a href="#explore" class="btn btn-white">Explore The Grid</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="explore" class="container">
+      <div class="section-header">
+        <p class="section-kicker">Explore FlipPlay</p>
+        <h2>The Vibe Grid</h2>
+        <p>Cari judul favoritmu atau filter berdasarkan tipe konten.</p>
+      </div>
+
+      <form id="filter-form" class="search-wrap">
+        <input type="search" id="search-title" placeholder="Ketik judul film atau anime..." autocomplete="off" />
+        <button type="submit" class="btn btn-primary">Cari</button>
+      </form>
+
+      <div class="pill-bar" id="type-filters">
+        <button type="button" class="genre-filter active" data-type="">Semua</button>
+        <button type="button" class="genre-filter" data-type="film">Film</button>
+        <button type="button" class="genre-filter" data-type="anime">Anime</button>
+      </div>
+
+      <div id="status-message" class="status-box hidden"></div>
+      <div id="media-list" class="media-grid"></div>
+      <div id="pagination" class="pagination"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <p class="brand" style="font-size: 1.25rem;">
+          <span class="brand-red">Flip</span><span>Play</span>
+        </p>
+        <p class="footer-note">Entertainment without limits.</p>
+      </div>
+      <p class="footer-note">&copy; 2026 FlipPlay. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    renderNavbar();
+
+    const mediaListEl = document.querySelector('#media-list');
+    const statusEl = document.querySelector('#status-message');
+    const paginationEl = document.querySelector('#pagination');
+    const filterForm = document.querySelector('#filter-form');
+    const searchInput = document.querySelector('#search-title');
+    const typeButtons = document.querySelectorAll('.genre-filter');
+
+    let activeType = '';
+
+    async function loadMedia(page = 1) {
+      statusEl.classList.remove('hidden');
+      statusEl.innerHTML = `
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <p style="font-weight: 600; color: #ffffff;">Memuat katalog FlipPlay...</p>
+      `;
+      mediaListEl.innerHTML = '';
+      paginationEl.innerHTML = '';
+
+      const params = new URLSearchParams({ page: String(page) });
+      const title = searchInput.value.trim();
+      if (title) params.set('title', title);
+      if (activeType) params.set('type', activeType);
+
+      try {
+        const result = await apiFetch(`/media?${params.toString()}`);
+        const items = result.data || [];
+
+        if (items.length === 0) {
+          statusEl.textContent = 'Tidak ada media yang cocok dengan filter.';
+          return;
+        }
+
+        statusEl.classList.add('hidden');
+        mediaListEl.innerHTML = items.map((item) => {
+          const cover = item.file_url
+            ? `<img src="${escapeHtml(item.file_url)}" alt="${escapeHtml(item.title)}" class="media-cover" />`
+            : `<div class="media-cover-placeholder">No Cover</div>`;
+
+          const detail = item.type === 'film'
+            ? escapeHtml(item.duration || '-')
+            : escapeHtml(item.episodes || '-');
+
+          return `
+            <article class="media-card">
+              ${cover}
+              <div class="media-body">
+                <h3 class="media-title">${escapeHtml(item.title)}</h3>
+                <div class="media-meta">
+                  <span class="type-badge">${escapeHtml(item.type)}</span>
+                  <span>${escapeHtml(item.genre)}</span>
+                </div>
+                <div class="media-meta">${detail}</div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        renderPagination(result.meta);
+      } catch (error) {
+        statusEl.classList.remove('hidden');
+        statusEl.innerHTML = `
+          <p style="color: #fca5a5; font-weight: 600;">Data gagal dimuat</p>
+          <p style="margin-top: 6px; font-size: 0.9rem;">${escapeHtml(error.message)}</p>
+          <button type="button" id="retry-btn" class="btn btn-primary btn-sm" style="margin-top: 14px;">Coba Lagi</button>
+        `;
+        const retryBtn = document.querySelector('#retry-btn');
+        if (retryBtn) retryBtn.addEventListener('click', () => loadMedia(page));
+      }
+    }
+
+    function renderPagination(meta) {
+      if (!meta || meta.last_page <= 1) return;
+
+      if (meta.current_page > 1) {
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'btn btn-secondary btn-sm';
+        prevBtn.textContent = 'Sebelumnya';
+        prevBtn.addEventListener('click', () => loadMedia(meta.current_page - 1));
+        paginationEl.appendChild(prevBtn);
+      }
+
+      const info = document.createElement('span');
+      info.style.color = '#9ca3af';
+      info.style.fontSize = '0.88rem';
+      info.textContent = `Halaman ${meta.current_page} dari ${meta.last_page}`;
+      paginationEl.appendChild(info);
+
+      if (meta.current_page < meta.last_page) {
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'btn btn-secondary btn-sm';
+        nextBtn.textContent = 'Berikutnya';
+        nextBtn.addEventListener('click', () => loadMedia(meta.current_page + 1));
+        paginationEl.appendChild(nextBtn);
+      }
+    }
+
+    typeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        typeButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeType = btn.dataset.type || '';
+        loadMedia(1);
+      });
+    });
+
+    filterForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      loadMedia(1);
+    });
+
+    loadMedia(1);
+  </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — FlipPlay</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand" aria-label="FlipPlay Home">
+        <span class="brand-red">Flip</span><span>Play</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <section class="card auth-card">
+      <h1>Login</h1>
+      <p class="subtitle">Masuk untuk mengakses katalog penuh atau Creator Studio.</p>
+
+      <div id="auth-notice" class="alert alert-warning hidden"></div>
+      <div id="form-error" class="alert alert-error hidden"></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="nama@email.com" required />
+          <small id="error-email" class="field-error"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Masukkan password" required />
+          <small id="error-password" class="field-error"></small>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-btn" class="btn btn-primary" style="width: 100%; padding: 11px;">
+            Login
+          </button>
+        </div>
+      </form>
+
+      <p class="auth-footer">
+        Belum punya akun? <a href="register.html">Register di sini</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand" style="font-size: 1.15rem;">
+        <span class="brand-red">Flip</span><span>Play</span>
+      </p>
+      <p class="footer-note">&copy; 2026 FlipPlay. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    const noticeEl = document.querySelector('#auth-notice');
+    const formErrorEl = document.querySelector('#form-error');
+    const loginForm = document.querySelector('#login-form');
+    const submitBtn = document.querySelector('#submit-btn');
+
+    const notice = sessionStorage.getItem('authNotice');
+    if (notice) {
+      noticeEl.textContent = notice;
+      noticeEl.classList.remove('hidden');
+      sessionStorage.removeItem('authNotice');
+    }
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearFieldErrors(loginForm);
+      formErrorEl.classList.add('hidden');
+
+      const email = loginForm.email.value.trim();
+      const password = loginForm.password.value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Memproses...';
+
+      try {
+        // Pakai fetch manual karena saat login belum ada token
+        const response = await fetch(`${API_BASE_URL}/auth/login`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email, password }),
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (response.status === 422) {
+          showFieldErrors(loginForm, result.errors || {});
+          return;
+        }
+
+        if (!response.ok) {
+          formErrorEl.textContent = result.message || 'Login gagal. Periksa email dan password.';
+          formErrorEl.classList.remove('hidden');
+          return;
+        }
+
+        localStorage.setItem('token', result.token);
+        localStorage.setItem('userRole', result.user?.role || 'user');
+        localStorage.setItem('userName', result.user?.name || 'User');
+
+        window.location.href = 'index.html';
+      } catch (error) {
+        formErrorEl.textContent = `Gagal terhubung ke server: ${error.message}`;
+        formErrorEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Login';
+      }
+    });
+  </script>
+</body>
+</html>

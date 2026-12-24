@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Studio — FlipPlay</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand" aria-label="FlipPlay Home">
+        <span class="brand-red">Flip</span><span>Play</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="creator.html" id="creator-studio-menu" class="active">Creator Studio</a>
+        </nav>
+        <div class="nav-auth">
+          <div id="nav-user" class="nav-auth">
+            <span id="nav-user-label" style="font-size: 0.88rem; color: #d1d5db;"></span>
+            <span id="nav-role-badge" class="role-badge"></span>
+            <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <p class="section-kicker">Management</p>
+        <h1>Creator Studio</h1>
+        <p>Kelola katalog film & anime (khusus role creator).</p>
+      </div>
+    </section>
+
+    <div id="studio-alert" class="alert hidden"></div>
+
+    <section class="studio-grid">
+      <div class="card">
+        <h2 id="form-title" style="margin-bottom: 16px; font-size: 1.15rem;">Tambah Media Baru</h2>
+        <form id="media-form" novalidate>
+          <div class="form-group">
+            <label for="title">Judul</label>
+            <input type="text" id="title" name="title" placeholder="Contoh: Interstellar" />
+            <small id="error-title" class="field-error"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="type">Tipe</label>
+            <select id="type" name="type">
+              <option value="film">Film</option>
+              <option value="anime">Anime</option>
+            </select>
+            <small id="error-type" class="field-error"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="genre">Genre</label>
+            <input type="text" id="genre" name="genre" placeholder="Contoh: Sci-Fi" />
+            <small id="error-genre" class="field-error"></small>
+          </div>
+
+          <div class="form-group" id="duration-group">
+            <label for="duration">Durasi (menit)</label>
+            <input type="number" id="duration" name="duration" min="1" placeholder="148" />
+            <small id="error-duration" class="field-error"></small>
+          </div>
+
+          <div class="form-group hidden" id="episodes-group">
+            <label for="episodes">Jumlah Episode</label>
+            <input type="number" id="episodes" name="episodes" min="1" placeholder="28" />
+            <small id="error-episodes" class="field-error"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="file_path">Cover / Poster (opsional)</label>
+            <input type="file" id="file_path" name="file_path" accept="image/jpeg,image/png,image/webp" />
+            <small id="error-file_path" class="field-error"></small>
+            <img id="cover-preview" class="preview-img hidden" alt="Preview cover" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn btn-primary">Simpan</button>
+            <button type="button" id="cancel-edit-btn" class="btn btn-secondary hidden">Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom: 16px; font-size: 1.15rem;">Daftar Media</h2>
+        <div id="table-status" class="status-box hidden"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Poster</th>
+                <th>Judul</th>
+                <th>Tipe</th>
+                <th>Genre</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="media-table-body"></tbody>
+          </table>
+        </div>
+        <div id="pagination" class="pagination"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand" style="font-size: 1.15rem;">
+        <span class="brand-red">Flip</span><span>Play</span>
+      </p>
+      <p class="footer-note">&copy; 2026 FlipPlay. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    // Route guard: hanya creator yang boleh membuka Creator Studio
+    if (!getToken() || getUserRole() !== 'creator') {
+      sessionStorage.setItem('authNotice', 'Akses ditolak. Silakan login sebagai creator.');
+      window.location.href = 'login.html';
+    }
+
+    renderNavbar();
+
+    const alertEl = document.querySelector('#studio-alert');
+    const formTitleEl = document.querySelector('#form-title');
+    const mediaForm = document.querySelector('#media-form');
+    const typeSelect = document.querySelector('#type');
+    const durationGroup = document.querySelector('#duration-group');
+    const episodesGroup = document.querySelector('#episodes-group');
+    const fileInput = document.querySelector('#file_path');
+    const coverPreview = document.querySelector('#cover-preview');
+    const submitBtn = document.querySelector('#submit-btn');
+    const cancelEditBtn = document.querySelector('#cancel-edit-btn');
+    const tableStatusEl = document.querySelector('#table-status');
+    const tableBodyEl = document.querySelector('#media-table-body');
+    const paginationEl = document.querySelector('#pagination');
+
+    let editingId = null;
+    let currentPage = 1;
+    let mediaCache = [];
+
+    function showAlert(message, variant = 'success') {
+      alertEl.textContent = message;
+      alertEl.className = `alert alert-${variant}`;
+    }
+
+    function hideAlert() {
+      alertEl.className = 'alert hidden';
+    }
+
+    function toggleTypeFields() {
+      if (typeSelect.value === 'anime') {
+        durationGroup.classList.add('hidden');
+        episodesGroup.classList.remove('hidden');
+      } else {
+        durationGroup.classList.remove('hidden');
+        episodesGroup.classList.add('hidden');
+      }
+    }
+
+    function resetForm() {
+      editingId = null;
+      mediaForm.reset();
+      clearFieldErrors(mediaForm);
+      formTitleEl.textContent = 'Tambah Media Baru';
+      submitBtn.textContent = 'Simpan';
+      cancelEditBtn.classList.add('hidden');
+      coverPreview.classList.add('hidden');
+      coverPreview.removeAttribute('src');
+      toggleTypeFields();
+    }
+
+    function startEdit(id) {
+      const item = mediaCache.find((m) => m.id === id);
+      if (!item) return;
+
+      hideAlert();
+      clearFieldErrors(mediaForm);
+      editingId = item.id;
+      formTitleEl.textContent = `Edit Media: ${item.title}`;
+      submitBtn.textContent = 'Update';
+      cancelEditBtn.classList.remove('hidden');
+
+      mediaForm.title.value = item.title || '';
+      mediaForm.type.value = item.type || 'film';
+      mediaForm.genre.value = item.genre || '';
+      mediaForm.duration.value = item.duration ? parseInt(item.duration, 10) : '';
+      mediaForm.episodes.value = item.episodes ? parseInt(item.episodes, 10) : '';
+      fileInput.value = '';
+      toggleTypeFields();
+
+      if (item.file_url) {
+        coverPreview.src = item.file_url;
+        coverPreview.classList.remove('hidden');
+      } else {
+        coverPreview.classList.add('hidden');
+      }
+    }
+
+    async function loadMediaTable(page = 1) {
+      currentPage = page;
+      tableStatusEl.classList.remove('hidden');
+      tableStatusEl.innerHTML = `
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <p>Memuat daftar media...</p>
+      `;
+      tableBodyEl.innerHTML = '';
+      paginationEl.innerHTML = '';
+
+      try {
+        const result = await apiFetch(`/media?page=${page}`);
+        mediaCache = result.data || [];
+
+        if (mediaCache.length === 0) {
+          tableStatusEl.textContent = 'Belum ada data media.';
+          return;
+        }
+
+        tableStatusEl.classList.add('hidden');
+        tableBodyEl.innerHTML = mediaCache.map((item) => {
+          const thumb = item.file_url
+            ? `<img src="${escapeHtml(item.file_url)}" alt="${escapeHtml(item.title)}" class="thumb-sm" />`
+            : `<div class="thumb-sm" style="display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#9ca3af;">N/A</div>`;
+
+          return `
+            <tr>
+              <td>${thumb}</td>
+              <td style="font-weight: 600;">${escapeHtml(item.title)}</td>
+              <td><span class="type-badge">${escapeHtml(item.type)}</span></td>
+              <td style="color: #d1d5db;">${escapeHtml(item.genre)}</td>
+              <td>
+                <div class="table-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="startEdit(${Number(item.id)})">Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteMedia(${Number(item.id)})">Hapus</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        renderPagination(result.meta);
+      } catch (error) {
+        tableStatusEl.classList.remove('hidden');
+        tableStatusEl.textContent = `Gagal memuat daftar media: ${error.message}`;
+      }
+    }
+
+    function renderPagination(meta) {
+      if (!meta || meta.last_page <= 1) return;
+
+      if (meta.current_page > 1) {
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'btn btn-secondary btn-sm';
+        prevBtn.textContent = 'Sebelumnya';
+        prevBtn.addEventListener('click', () => loadMediaTable(meta.current_page - 1));
+        paginationEl.appendChild(prevBtn);
+      }
+
+      const info = document.createElement('span');
+      info.style.color = '#9ca3af';
+      info.style.fontSize = '0.85rem';
+      info.textContent = `${meta.current_page} / ${meta.last_page}`;
+      paginationEl.appendChild(info);
+
+      if (meta.current_page < meta.last_page) {
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'btn btn-secondary btn-sm';
+        nextBtn.textContent = 'Berikutnya';
+        nextBtn.addEventListener('click', () => loadMediaTable(meta.current_page + 1));
+        paginationEl.appendChild(nextBtn);
+      }
+    }
+
+    async function deleteMedia(id) {
+      const confirmed = confirm('Yakin ingin menghapus media ini? Tindakan ini tidak bisa dibatalkan.');
+      if (!confirmed) return;
+
+      hideAlert();
+      try {
+        await apiFetch(`/media/${id}`, { method: 'DELETE' });
+        showAlert('Media berhasil dihapus.', 'success');
+        if (editingId === id) resetForm();
+        loadMediaTable(currentPage);
+      } catch (error) {
+        if (error.status === 403) {
+          showAlert('Kamu tidak punya akses creator untuk menghapus media.', 'error');
+        } else if (error.status === 404) {
+          showAlert('Media tidak ditemukan, mungkin sudah dihapus.', 'warning');
+          loadMediaTable(currentPage);
+        } else {
+          showAlert(`Gagal menghapus media: ${error.message}`, 'error');
+        }
+      }
+    }
+
+    mediaForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      hideAlert();
+      clearFieldErrors(mediaForm);
+
+      const formData = new FormData();
+      formData.append('title', mediaForm.title.value.trim());
+      formData.append('type', mediaForm.type.value);
+      formData.append('genre', mediaForm.genre.value.trim());
+
+      if (mediaForm.type.value === 'film' && mediaForm.duration.value !== '') {
+        formData.append('duration', mediaForm.duration.value);
+      }
+      if (mediaForm.type.value === 'anime' && mediaForm.episodes.value !== '') {
+        formData.append('episodes', mediaForm.episodes.value);
+      }
+      if (fileInput.files[0]) {
+        formData.append('file_path', fileInput.files[0]);
+      }
+
+      const isEdit = editingId !== null;
+      const endpoint = isEdit ? `/media/${editingId}` : '/media';
+      if (isEdit) {
+        formData.append('_method', 'PATCH');
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = isEdit ? 'Mengupdate...' : 'Menyimpan...';
+
+      try {
+        await apiFetch(endpoint, { method: 'POST', body: formData });
+        showAlert(isEdit ? 'Media berhasil diperbarui.' : 'Media berhasil ditambahkan.', 'success');
+        resetForm();
+        loadMediaTable(isEdit ? currentPage : 1);
+      } catch (error) {
+        if (error.status === 422) {
+          showFieldErrors(mediaForm, error.body?.errors || {});
+          showAlert('Periksa kembali input form yang bermasalah.', 'error');
+        } else if (error.status === 403) {
+          showAlert('Kamu tidak punya akses creator untuk aksi ini.', 'error');
+        } else if (error.status !== 401) {
+          showAlert(`Gagal menyimpan media: ${error.message}`, 'error');
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = editingId !== null ? 'Update' : 'Simpan';
+      }
+    });
+
+    typeSelect.addEventListener('change', toggleTypeFields);
+    cancelEditBtn.addEventListener('click', resetForm);
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      coverPreview.src = url;
+      coverPreview.classList.remove('hidden');
+    });
+
+    toggleTypeFields();
+    loadMediaTable(1);
+  </script>
+</body>
+</html>
