@@ -1,58 +1,61 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FlipPlay
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web katalog dan manajemen konten film/anime (**FlipPlay**) berbasis arsitektur REST API (Laravel) dan frontend JavaScript murni.
 
-## About Laravel
+## Teknologi yang Digunakan
+- **Backend**: Laravel, PHP 8.3+, MySQL, `php-open-source-saver/jwt-auth`
+- **Frontend**: HTML, CSS, JavaScript (Fetch API)
+- **Pengujian API**: Postman
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+## Struktur Folder
+```text
+modul_4/
+├── backend/       # REST API Laravel (Auth JWT, RBAC, CRUD Media, File Storage, CORS)
+├── frontend/      # Antarmuka web statis (HTML/CSS/JS murni)
+└── README.md      # Dokumentasi utama proyek & endpoint API
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Cara Instalasi & Menjalankan
 
-## Contributing
+### 1. Backend (`backend/`)
+```bash
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan jwt:secret
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+Server backend berjalan pada port `8000` (`127.0.0.1:8000`).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+> Catatan jika folder baru dipindahkan: hapus junction `backend/public/storage` yang mengarah ke path lama lalu jalankan ulang `php artisan storage:link` di dalam `backend/`.
 
-## Code of Conduct
+### 2. Frontend (`frontend/`)
+Buka folder `frontend/` menggunakan **Live Server** (default port `5500`) atau server statis lokal lain. Pastikan origin frontend sudah terdaftar di `backend/config/cors.php` pada bagian `allowed_origins`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Akun Demo
+| Role | Email | Password | Keterangan |
+| --- | --- | --- | --- |
+| `creator` | `creator@gmail.com` | `123456` | Dibuat otomatis oleh `CreatorSeeder` (akses penuh Creator Studio) |
+| `user` | Registrasi via `/api/auth/register` atau `fiqri@gmail.com` | — | Default role `user` (tidak punya akses Creator Studio) |
 
-## Security Vulnerabilities
+## Dokumentasi Endpoint API
+| Method | Endpoint | Auth | Role | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `POST` | `/api/auth/register` | Tidak | Public | Mendaftarkan akun baru (role otomatis `user`) |
+| `POST` | `/api/auth/login` | Tidak | Public | Login dan mendapatkan token JWT |
+| `GET` | `/api/auth/me` | Ya (Bearer) | `user`, `creator` | Menampilkan profil pengguna aktif |
+| `POST` | `/api/auth/logout` | Ya (Bearer) | `user`, `creator` | Mengakhiri sesi dan mem-blacklist token JWT |
+| `GET` | `/api/media` | Tidak | Public | Menampilkan daftar media dengan pagination (`?title=`, `?type=`) |
+| `GET` | `/api/media/{id}` | Tidak | Public | Menampilkan detail satu media beserta relasi kolektor |
+| `POST` | `/api/media` | Ya (Bearer) | `creator` | Menambah media baru (mendukung `FormData` upload `file_path`) |
+| `PATCH` | `/api/media/{id}` | Ya (Bearer) | `creator` | Mengubah data media (gunakan `POST` + `_method=PATCH` saat upload file) |
+| `DELETE` | `/api/media/{id}` | Ya (Bearer) | `creator` | Menghapus media beserta file gambarnya dari storage |
+| `GET` | `/api/users/{id}` | Ya (Bearer) | `user`, `creator` | Menampilkan profil pengguna beserta koleksi media |
+| `POST` | `/api/users/{user}/collection` | Ya (Bearer) | `user`, `creator` | Menambahkan media ke koleksi pengguna |
+| `DELETE` | `/api/users/{user}/collection/{media}` | Ya (Bearer) | `user`, `creator` | Menghapus media dari koleksi pengguna |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Postman Collection
+Letakkan hasil export Postman Collection (`.json`) di root folder proyek ini agar mudah diakses saat pengujian.
