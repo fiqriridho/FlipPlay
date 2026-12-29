@@ -33,7 +33,24 @@ Server backend berjalan pada port `8000` (`127.0.0.1:8000`).
 > Catatan jika folder baru dipindahkan: hapus junction `backend/public/storage` yang mengarah ke path lama lalu jalankan ulang `php artisan storage:link` di dalam `backend/`.
 
 ### 2. Frontend (`frontend/`)
-Buka folder `frontend/` menggunakan **Live Server** (default port `5500`) atau server statis lokal lain. Pastikan origin frontend sudah terdaftar di `backend/config/cors.php` pada bagian `allowed_origins`.
+Jalankan folder `frontend/` menggunakan server statis lokal pada port `3000` (misalnya `localhost:3000` atau `127.0.0.1:3000`, sesuai origin yang terdaftar di `backend/config/cors.php`). Jika menggunakan port lain (seperti Live Server port `5500`), tambahkan origin tersebut ke `allowed_origins` di `backend/config/cors.php` lalu jalankan `php artisan config:clear`.
+
+## Daftar Fitur & Cara Penggunaan
+1. **Autentikasi JWT (`register.html`, `login.html`)**
+   - Register: buka halaman **Register**, isi nama, email, password (minimal 6 karakter), dan konfirmasi password. Akun baru otomatis mendapat role `user`.
+   - Login: masuk dengan akun terdaftar atau akun demo di bawah. Token JWT, role, nama, dan ID user disimpan di `localStorage`.
+   - Logout: klik tombol **Logout** di navbar untuk memanggil `POST /api/auth/logout` (mem-blacklist token di server) dan menghapus sesi di browser.
+   - Penanganan sesi kedaluwarsa (`401`): otomatis mengosongkan sesi dan mengarahkan kembali ke `login.html`.
+2. **Katalog Media (`index.html`)**
+   - Menampilkan daftar film/anime dari `GET /api/media` lengkap dengan cover (`file_url`), loading state, dan pagination.
+   - Gunakan kolom pencarian untuk filter berdasarkan judul, atau tombol filter **Semua / Film / Anime**.
+3. **Koleksi Saya (`collection.html`)**
+   - Setelah login, tombol **`+ Koleksi`** muncul pada setiap kartu media di halaman katalog dan menu **Koleksi Saya** muncul di navbar.
+   - Klik **`+ Koleksi`** untuk menambahkan media ke koleksi (`POST /api/users/{user}/collection`). Media duplikat akan ditolak dengan peringatan (`409`).
+   - Buka **Koleksi Saya** untuk melihat daftar media tersimpan dan menghapus item (`DELETE /api/users/{user}/collection/{media}`) dengan konfirmasi.
+4. **Creator Studio (`creator.html`)**
+   - Khusus pengguna dengan role `creator`. Menu disembunyikan untuk guest/`user` dan halaman memiliki route guard yang mengarahkan ke `login.html`.
+   - Mendukung tambah media (`POST /api/media`), ubah media (`POST` + `_method=PATCH`), upload/ganti cover via `FormData` dengan preview gambar, validasi error per field (`422`), dan hapus media (`DELETE /api/media/{id}`).
 
 ## Akun Demo
 | Role | Email | Password | Keterangan |

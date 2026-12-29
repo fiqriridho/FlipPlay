@@ -14,10 +14,27 @@ function getUserName() {
   return localStorage.getItem('userName');
 }
 
+function getUserId() {
+  return localStorage.getItem('userId');
+}
+
+async function ensureUserId() {
+  let id = getUserId();
+  if (id) return id;
+  const me = await apiFetch('/auth/me');
+  if (me?.user?.id) {
+    id = String(me.user.id);
+    localStorage.setItem('userId', id);
+    return id;
+  }
+  return null;
+}
+
 function clearAuth() {
   localStorage.removeItem('token');
   localStorage.removeItem('userRole');
   localStorage.removeItem('userName');
+  localStorage.removeItem('userId');
 }
 
 function handleExpiredSession(message = 'Sesi kamu telah berakhir, silakan login kembali.') {
@@ -109,11 +126,20 @@ function renderNavbar() {
   const name = getUserName();
 
   const creatorMenu = document.querySelector('#creator-studio-menu');
+  const collectionMenu = document.querySelector('#collection-menu');
   const guestNav = document.querySelector('#nav-guest');
   const userNav = document.querySelector('#nav-user');
   const userLabel = document.querySelector('#nav-user-label');
   const roleBadge = document.querySelector('#nav-role-badge');
   const logoutBtn = document.querySelector('#logout-btn');
+
+  if (collectionMenu) {
+    if (token) {
+      collectionMenu.classList.remove('hidden');
+    } else {
+      collectionMenu.classList.add('hidden');
+    }
+  }
 
   if (creatorMenu) {
     if (token && role === 'creator') {

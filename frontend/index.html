@@ -14,6 +14,7 @@
       </a>
       <div class="nav-right">
         <nav class="nav-links">
+          <a href="collection.html" id="collection-menu" class="hidden">Koleksi Saya</a>
           <a href="creator.html" id="creator-studio-menu" class="hidden">Creator Studio</a>
         </nav>
         <div class="nav-auth">
@@ -63,6 +64,7 @@
         <button type="button" class="genre-filter" data-type="anime">Anime</button>
       </div>
 
+      <div id="catalog-alert" class="alert hidden"></div>
       <div id="status-message" class="status-box hidden"></div>
       <div id="media-list" class="media-grid"></div>
       <div id="pagination" class="pagination"></div>
@@ -86,11 +88,55 @@
     renderNavbar();
 
     const mediaListEl = document.querySelector('#media-list');
+    const catalogAlertEl = document.querySelector('#catalog-alert');
     const statusEl = document.querySelector('#status-message');
     const paginationEl = document.querySelector('#pagination');
     const filterForm = document.querySelector('#filter-form');
     const searchInput = document.querySelector('#search-title');
     const typeButtons = document.querySelectorAll('.genre-filter');
+
+    function showCatalogAlert(message, type = 'success') {
+      catalogAlertEl.className = `alert alert-${type}`;
+      catalogAlertEl.textContent = message;
+      catalogAlertEl.classList.remove('hidden');
+      window.scrollTo({ top: catalogAlertEl.offsetTop - 90, behavior: 'smooth' });
+    }
+
+    async function addToCollection(mediaId, btn) {
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      catalogAlertEl.classList.add('hidden');
+
+      try {
+        const userId = await ensureUserId();
+        if (!userId) {
+          handleExpiredSession('Sesi tidak valid. Silakan login ulang.');
+          return;
+        }
+
+        const result = await apiFetch(`/users/${userId}/collection`, {
+          method: 'POST',
+          body: JSON.stringify({ media_id: Number(mediaId) })
+        });
+
+        showCatalogAlert(result.message || 'Media berhasil ditambahkan ke koleksi.', 'success');
+        btn.textContent = 'Tersimpan';
+      } catch (error) {
+        if (error.status === 409) {
+          showCatalogAlert(error.message || 'Media sudah ada di koleksi.', 'warning');
+          btn.textContent = 'Sudah Ada';
+        } else if (error.status === 403) {
+          showCatalogAlert(error.message || 'Akses ditolak.', 'error');
+          btn.disabled = false;
+          btn.textContent = originalText;
+        } else if (error.status !== 401) {
+          showCatalogAlert(error.message || 'Gagal menambahkan ke koleksi.', 'error');
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
+      }
+    }
 
     let activeType = '';
 
@@ -127,6 +173,10 @@
             ? escapeHtml(item.duration || '-')
             : escapeHtml(item.episodes || '-');
 
+          const actionBtn = getToken()
+            ? `<button type="button" class="btn btn-secondary btn-sm add-collection-btn" data-id="${item.id}" style="margin-top: 10px; width: 100%;">+ Koleksi</button>`
+            : '';
+
           return `
             <article class="media-card">
               ${cover}
@@ -137,10 +187,15 @@
                   <span>${escapeHtml(item.genre)}</span>
                 </div>
                 <div class="media-meta">${detail}</div>
+                ${actionBtn}
               </div>
             </article>
           `;
         }).join('');
+
+        document.querySelectorAll('.add-collection-btn').forEach((btn) => {
+          btn.addEventListener('click', () => addToCollection(btn.dataset.id, btn));
+        });
 
         renderPagination(result.meta);
       } catch (error) {

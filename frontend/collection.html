@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koleksi Saya — FlipPlay</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand" aria-label="FlipPlay Home">
+        <span class="brand-red">Flip</span><span>Play</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="collection.html" id="collection-menu" class="active">Koleksi Saya</a>
+          <a href="creator.html" id="creator-studio-menu" class="hidden">Creator Studio</a>
+        </nav>
+        <div class="nav-auth">
+          <div id="nav-user" class="nav-auth">
+            <span id="nav-user-label" style="font-size: 0.88rem; color: #d1d5db;"></span>
+            <span id="nav-role-badge" class="role-badge"></span>
+            <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <p class="section-kicker">Personal Library</p>
+        <h1>Koleksi Saya</h1>
+        <p>Daftar film dan anime yang sudah kamu simpan.</p>
+      </div>
+      <a href="index.html#explore" class="btn btn-secondary btn-sm">+ Jelajahi Katalog</a>
+    </section>
+
+    <div id="collection-alert" class="alert hidden"></div>
+    <div id="status-message" class="status-box hidden"></div>
+    <div id="collection-list" class="media-grid"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand" style="font-size: 1.15rem;">
+        <span class="brand-red">Flip</span><span>Play</span>
+      </p>
+      <p class="footer-note">&copy; 2026 FlipPlay. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    if (!getToken()) {
+      sessionStorage.setItem('authNotice', 'Silakan login untuk melihat Koleksi Saya.');
+      window.location.href = 'login.html';
+    }
+
+    renderNavbar();
+
+    const alertEl = document.querySelector('#collection-alert');
+    const statusEl = document.querySelector('#status-message');
+    const listEl = document.querySelector('#collection-list');
+
+    function showAlert(message, variant = 'success') {
+      alertEl.textContent = message;
+      alertEl.className = `alert alert-${variant}`;
+    }
+
+    async function loadCollection() {
+      statusEl.classList.remove('hidden');
+      statusEl.innerHTML = `
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <p style="font-weight: 600; color: #ffffff;">Memuat koleksi...</p>
+      `;
+      listEl.innerHTML = '';
+
+      try {
+        const userId = await ensureUserId();
+        if (!userId) {
+          handleExpiredSession();
+          return;
+        }
+
+        const result = await apiFetch(`/users/${userId}`);
+        const items = result.data?.collection || [];
+
+        if (items.length === 0) {
+          statusEl.innerHTML = `
+            <p>Koleksi kamu masih kosong.</p>
+            <a href="index.html#explore" class="btn btn-primary btn-sm" style="margin-top: 12px;">Cari Media</a>
+          `;
+          return;
+        }
+
+        statusEl.classList.add('hidden');
+        listEl.innerHTML = items.map((item) => {
+          const cover = item.file_url
+            ? `<img src="${escapeHtml(item.file_url)}" alt="${escapeHtml(item.title)}" class="media-cover" />`
+            : `<div class="media-cover-placeholder">No Cover</div>`;
+
+          const detail = item.type === 'film'
+            ? escapeHtml(item.duration || '-')
+            : escapeHtml(item.episodes || '-');
+
+          return `
+            <article class="media-card">
+              ${cover}
+              <div class="media-body">
+                <h3 class="media-title">${escapeHtml(item.title)}</h3>
+                <div class="media-meta">
+                  <span class="type-badge">${escapeHtml(item.type)}</span>
+                  <span>${escapeHtml(item.genre)}</span>
+                </div>
+                <div class="media-meta">${detail}</div>
+                <div style="margin-top: auto; padding-top: 8px;">
+                  <button type="button" class="btn btn-danger btn-sm" style="width: 100%;" onclick="removeFromCollection(${Number(item.id)}, this)">
+                    Hapus dari Koleksi
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } catch (error) {
+        if (error.status !== 401) {
+          statusEl.classList.remove('hidden');
+          statusEl.innerHTML = `
+            <p style="color: #fca5a5; font-weight: 600;">Gagal memuat koleksi</p>
+            <p style="margin-top: 6px; font-size: 0.9rem;">${escapeHtml(error.message)}</p>
+          `;
+        }
+      }
+    }
+
+    async function removeFromCollection(mediaId, btn) {
+      const confirmed = confirm('Hapus media ini dari Koleksi Saya?');
+      if (!confirmed) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Menghapus...';
+
+      try {
+        const userId = await ensureUserId();
+        await apiFetch(`/users/${userId}/collection/${mediaId}`, { method: 'DELETE' });
+        showAlert('Media berhasil dihapus dari koleksi.', 'success');
+        loadCollection();
+      } catch (error) {
+        if (error.status === 403) {
+          showAlert('Tidak diizinkan mengubah koleksi akun lain.', 'error');
+        } else if (error.status !== 401) {
+          showAlert(`Gagal menghapus: ${error.message}`, 'error');
+        }
+        btn.disabled = false;
+        btn.textContent = 'Hapus dari Koleksi';
+      }
+    }
+
+    loadCollection();
+  </script>
+</body>
+</html>
