@@ -9,20 +9,25 @@
 <body>
   <header class="navbar">
     <div class="nav-inner">
-      <a href="index.html" class="brand" aria-label="FlipPlay Home">
-        <span class="brand-red">Flip</span><span>Play</span>
-      </a>
-      <div class="nav-right">
+      <div class="nav-left">
+        <a href="index.html" class="brand" aria-label="FlipPlay Home">
+          <span class="brand-red">Flip</span><span>Play</span>
+        </a>
         <nav class="nav-links">
+          <a href="index.html">Katalog</a>
           <a href="collection.html" id="collection-menu" class="hidden">Koleksi Saya</a>
           <a href="creator.html" id="creator-studio-menu" class="active">Creator Studio</a>
         </nav>
-        <div class="nav-auth">
-          <div id="nav-user" class="nav-auth">
-            <span id="nav-user-label" style="font-size: 0.88rem; color: #d1d5db;"></span>
-            <span id="nav-role-badge" class="role-badge"></span>
-            <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Logout</button>
-          </div>
+      </div>
+      <div class="nav-auth">
+        <div id="nav-guest" class="nav-auth hidden">
+          <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+          <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+        </div>
+        <div id="nav-user" class="nav-auth">
+          <span id="nav-user-label" class="nav-user-label"></span>
+          <span id="nav-role-badge" class="role-badge"></span>
+          <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Logout</button>
         </div>
       </div>
     </div>

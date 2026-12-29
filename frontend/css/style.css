@@ -69,12 +69,20 @@ a:hover {
 
 .nav-inner {
   max-width: 1200px;
+  min-height: 64px;
   margin: 0 auto;
-  padding: 16px 24px;
+  padding: 10px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
   flex-wrap: wrap;
 }
 
@@ -85,6 +93,7 @@ a:hover {
   letter-spacing: -0.02em;
   display: inline-flex;
   align-items: center;
+  line-height: 1;
   transition: opacity 0.15s ease;
 }
 
@@ -97,35 +106,39 @@ a:hover {
   color: var(--flip-red);
 }
 
-.nav-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
 .nav-links,
 .nav-auth {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
+}
+
+.nav-links {
+  gap: 4px;
 }
 
 .nav-links a {
   color: var(--text-soft);
   font-size: 0.9rem;
   font-weight: 500;
-  padding: 6px 12px;
+  padding: 7px 14px;
   border-radius: 9999px;
+  line-height: 1.2;
   transition: color 0.2s ease, background 0.2s ease;
 }
 
 .nav-links a:hover,
 .nav-links a.active {
   color: var(--text);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
   text-decoration: none;
+}
+
+.nav-user-label {
+  font-size: 0.88rem;
+  color: var(--text-soft);
+  font-weight: 500;
 }
 
 .role-badge {
