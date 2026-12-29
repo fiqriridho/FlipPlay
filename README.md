@@ -56,7 +56,7 @@ Jalankan folder `frontend/` menggunakan server statis lokal pada port `3000` (mi
 | Role | Email | Password | Keterangan |
 | --- | --- | --- | --- |
 | `creator` | `creator@gmail.com` | `123456` | Dibuat otomatis oleh `CreatorSeeder` (akses penuh Creator Studio) |
-| `user` | Registrasi via `/api/auth/register` atau `fiqri@gmail.com` |  `123456`  | Default role `user` (tidak punya akses Creator Studio) |
+| `user` | Registrasi via `/api/auth/register` |  `123456`  | Default role `user` (tidak punya akses Creator Studio) |
 
 ## Dokumentasi Endpoint API
 | Method | Endpoint | Auth | Role | Deskripsi |
