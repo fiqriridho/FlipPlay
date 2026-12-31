@@ -1,503 +1,1620 @@
 {
-  "info": {
-    "_postman_id": "74f2fa9c-5c5c-4c3a-9ba0-08fe6a50cd02",
-    "name": "Web-D4",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "56063582"
-  },
-  "item": [
-    {
-      "name": "Auth",
-      "item": [
-        {
-          "name": "Register",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"name\": \"Aku User\",\r\n  \"email\": \"aku@gmail.com\",\r\n  \"password\": \"123456\",\r\n  \"password_confirmation\": \"123456\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{web}}/auth/register",
-              "host": [
-                "{{web}}"
-              ],
-              "path": [
-                "auth",
-                "register"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "/auth/me",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{web}}/auth/me",
-              "host": [
-                "{{web}}"
-              ],
-              "path": [
-                "auth",
-                "me"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Login",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "",
-                  "if (res.token) {",
-                  "    pm.collectionVariables.set(\"token\", res.token);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"email\": \"fiqri@gmail.com\", \r\n\"password\": \"123456\"}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{web}}/auth/login",
-              "host": [
-                "{{web}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "logout",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "",
-                  "if (res.token) {",
-                  "    pm.collectionVariables.set(\"token\", res.token);",
-                  "}",
-                  "",
-                  "pm.collectionVariables.unset(\"token\");"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{web}}/auth/logout",
-              "host": [
-                "{{web}}"
-              ],
-              "path": [
-                "auth",
-                "logout"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "User",
-      "item": [
-        {
-          "name": "Detail User",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": ""
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Add to Collection",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"media_id\": 1\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{web}}/users/1/collection",
-              "host": [
-                "{{web}}"
-              ],
-              "path": [
-                "users",
-                "1",
-                "collection"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete Collection from user",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{web}}/users/1/collection/1",
-              "host": [
-                "{{web}}"
-              ],
-              "path": [
-                "users",
-                "1",
-                "collection",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Creator",
-      "item": [
-        {
-          "name": "api/media",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"title\": \"Interstellar\",\r\n    \"type\": \"film\",\r\n    \"genre\": \"Sci-Fi\",\r\n    \"duration\": 169\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{web}}/media ",
-              "host": [
-                "{{web}}"
-              ],
-              "path": [
-                "media "
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "Film",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n    \"title\": \"Interstellar\",\r\n    \"type\": \"film\",\r\n    \"genre\": \"Sci-Fi\",\r\n    \"duration\": 169\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{web}}/media",
-                  "host": [
-                    "{{web}}"
-                  ],
-                  "path": [
-                    "media"
-                  ]
-                }
-              },
-              "status": "Created",
-              "code": 201,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Host",
-                  "value": "127.0.0.1:8000"
-                },
-                {
-                  "key": "Connection",
-                  "value": "close"
-                },
-                {
-                  "key": "X-Powered-By",
-                  "value": "PHP/8.5.12"
-                },
-                {
-                  "key": "Cache-Control",
-                  "value": "no-cache, private"
-                },
-                {
-                  "key": "Date",
-                  "value": "Wed, 25 Nov 2026 15:15:19 GMT"
-                },
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "Access-Control-Allow-Origin",
-                  "value": "*"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"data\": {\n    \"id\": 3,\n    \"title\": \"Interstellar\",\n    \"type\": \"film\",\n    \"genre\": \"Sci-Fi\",\n    \"duration\": \"169 menit\"\n  }\n}"
-            },
-            {
-              "name": "Anime",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n    \"title\": \"Jujutsu Kaisen\",\r\n    \"type\": \"anime\",\r\n    \"genre\": \"Action\",\r\n    \"episodes\": 24\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{web}}/media",
-                  "host": [
-                    "{{web}}"
-                  ],
-                  "path": [
-                    "media"
-                  ]
-                }
-              },
-              "status": "Created",
-              "code": 201,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Host",
-                  "value": "127.0.0.1:8000"
-                },
-                {
-                  "key": "Connection",
-                  "value": "close"
-                },
-                {
-                  "key": "X-Powered-By",
-                  "value": "PHP/8.5.12"
-                },
-                {
-                  "key": "Cache-Control",
-                  "value": "no-cache, private"
-                },
-                {
-                  "key": "Date",
-                  "value": "Wed, 25 Nov 2026 15:16:01 GMT"
-                },
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "Access-Control-Allow-Origin",
-                  "value": "*"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"data\": {\n    \"id\": 4,\n    \"title\": \"Jujutsu Kaisen\",\n    \"type\": \"anime\",\n    \"genre\": \"Action\",\n    \"episodes\": \"24 episode\"\n  }\n}"
-            }
-          ]
-        },
-        {
-          "name": "Update Data Media",
-          "request": {
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"genre\": \"Adventure\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{web}}/media/3",
-              "host": [
-                "{{web}}"
-              ],
-              "path": [
-                "media",
-                "3"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete Media",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{web}}/media/3",
-              "host": [
-                "{{web}}"
-              ],
-              "path": [
-                "media",
-                "3"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Collection User",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": ""
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Who's Add to Collection",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": ""
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Public",
-      "item": [
-        {
-          "name": "All Media",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": ""
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "By title",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": ""
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "By Type",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": ""
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Detail Media",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": ""
-            }
-          },
-          "response": []
-        }
-      ]
-    }
-  ],
-  "auth": {
-    "type": "bearer",
-    "bearer": [
-      {
-        "key": "token",
-        "value": "{{token}}",
-        "type": "string"
-      }
-    ]
-  },
-  "variable": [
-    {
-      "key": "token",
-      "value": ""
-    }
-  ]
+	"info": {
+		"_postman_id": "74f2fa9c-5c5c-4c3a-9ba0-08fe6a50cd02",
+		"name": "Web-D4",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "FlipPlay API. Jalankan folder berurutan: Auth, Public, User, Creator, Session. Variabel web, user_email, creator_email, password dapat diubah di tab Variables."
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/auth/register",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Aku User\",\n  \"email\": \"user_{{$timestamp}}@gmail.com\",\n  \"password\": \"123456\",\n  \"password_confirmation\": \"123456\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Register - Validation Error (422)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 422\", () => pm.response.to.have.status(422));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/auth/register",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"\",\n  \"email\": \"bukan-email\",\n  \"password\": \"123\",\n  \"password_confirmation\": \"beda\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Login User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"const res = pm.response.json();",
+									"pm.test(\"Token ada\", () => pm.expect(res.token).to.be.a(\"string\"));",
+									"pm.collectionVariables.set(\"token_user\", res.token);",
+									"pm.collectionVariables.set(\"user_id\", res.user.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/auth/login",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Login Creator",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"const res = pm.response.json();",
+									"pm.test(\"Role creator\", () => pm.expect(res.user.role).to.eql(\"creator\"));",
+									"pm.collectionVariables.set(\"token_creator\", res.token);",
+									"pm.collectionVariables.set(\"creator_id\", res.user.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/auth/login",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{creator_email}}\",\n  \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Login - Salah Password (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/auth/login",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"salah-total\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Me (User)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Email sesuai\", () => pm.expect(pm.response.json().user.email).to.eql(pm.collectionVariables.get(\"user_email\")));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/auth/me",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_user}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Me (Creator)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/auth/me",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_creator}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Me - Tanpa Token (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/auth/me",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Public",
+			"item": [
+				{
+					"name": "All Media",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Berpagination\", () => pm.expect(pm.response.json()).to.have.property(\"meta\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media"
+							]
+						}
+					}
+				},
+				{
+					"name": "All Media - Page 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media?page=2",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "2"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "By Title",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media?title=Inception",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media"
+							],
+							"query": [
+								{
+									"key": "title",
+									"value": "Inception"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "By Type (film)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Semua film\", () => pm.response.json().data.forEach(m => pm.expect(m.type).to.eql(\"film\")));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media?type=film",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "film"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "By Type (anime)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Semua anime\", () => pm.response.json().data.forEach(m => pm.expect(m.type).to.eql(\"anime\")));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media?type=anime",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "anime"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Detail Media",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Ada collected_by\", () => pm.expect(pm.response.json().data).to.have.property(\"collected_by\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media/{{seed_media_id}}",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media",
+								"{{seed_media_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Detail Media - Tidak Ditemukan (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media/999999",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media",
+								"999999"
+							]
+						}
+					}
+				}
+			],
+			"auth": {
+				"type": "noauth"
+			}
+		},
+		{
+			"name": "User (token user)",
+			"item": [
+				{
+					"name": "Detail User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Ada collection\", () => pm.expect(pm.response.json().data).to.have.property(\"collection\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/users/{{user_id}}",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"users",
+								"{{user_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Detail User Lain (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/users/{{creator_id}}",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"users",
+								"{{creator_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Add to Collection",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Hapus dulu dari koleksi supaya request ini bisa dijalankan berulang (201 setiap kali)",
+									"pm.sendRequest({",
+									"  url: pm.collectionVariables.replaceIn('{{web}}/users/{{user_id}}/collection/{{seed_media_id}}'),",
+									"  method: 'DELETE',",
+									"  header: { Accept: 'application/json', Authorization: 'Bearer ' + pm.collectionVariables.get('token_user') }",
+									"}, () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/users/{{user_id}}/collection",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"users",
+								"{{user_id}}",
+								"collection"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"media_id\": \"{{seed_media_id}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Add to Collection - Duplikat (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 409\", () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/users/{{user_id}}/collection",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"users",
+								"{{user_id}}",
+								"collection"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"media_id\": \"{{seed_media_id}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Add to Collection - Media Tidak Ada (422)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 422\", () => pm.response.to.have.status(422));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/users/{{user_id}}/collection",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"users",
+								"{{user_id}}",
+								"collection"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"media_id\": 999999\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Add to Collection User Lain (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/users/{{creator_id}}/collection",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"users",
+								"{{creator_id}}",
+								"collection"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"media_id\": \"{{seed_media_id}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Delete Collection from User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/users/{{user_id}}/collection/{{seed_media_id}}",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"users",
+								"{{user_id}}",
+								"collection",
+								"{{seed_media_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Collection - Tidak Ada di Koleksi (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/users/{{user_id}}/collection/{{seed_media_id}}",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"users",
+								"{{user_id}}",
+								"collection",
+								"{{seed_media_id}}"
+							]
+						}
+					}
+				}
+			],
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{token_user}}",
+						"type": "string"
+					}
+				]
+			}
+		},
+		{
+			"name": "Creator (token creator)",
+			"item": [
+				{
+					"name": "Create Media (JSON)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"media_id\", pm.response.json().data.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Interstellar {{$timestamp}}\",\n  \"type\": \"film\",\n  \"genre\": \"Sci-Fi\",\n  \"duration\": 169\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Create Media (Upload Cover, form-data)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+									"const d = pm.response.json().data;",
+									"if (d.file_path) pm.test(\"file_url terisi saat file dilampirkan\", () => pm.expect(d.file_url).to.be.a(\"string\"));",
+									"pm.collectionVariables.set(\"media_upload_id\", pm.response.json().data.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media"
+							]
+						},
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "Cover Test {{$timestamp}}",
+									"type": "text"
+								},
+								{
+									"key": "type",
+									"value": "anime",
+									"type": "text"
+								},
+								{
+									"key": "genre",
+									"value": "Action",
+									"type": "text"
+								},
+								{
+									"key": "episodes",
+									"value": "12",
+									"type": "text"
+								},
+								{
+									"key": "file_path",
+									"type": "file",
+									"src": []
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Media - Validation Error (422)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 422\", () => pm.response.to.have.status(422));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"\",\n  \"type\": \"serial\",\n  \"genre\": \"\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Create Media - Role User (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Tidak Boleh {{$timestamp}}\",\n  \"type\": \"film\",\n  \"genre\": \"X\",\n  \"duration\": 90\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_user}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Media - Tanpa Token (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Anon\",\n  \"type\": \"film\",\n  \"genre\": \"X\",\n  \"duration\": 90\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					}
+				},
+				{
+					"name": "Update Data Media (PATCH)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Genre berubah\", () => pm.expect(pm.response.json().data.genre).to.eql(\"Adventure\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media/{{media_id}}",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media",
+								"{{media_id}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"genre\": \"Adventure\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Collection User (profil creator)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/users/{{creator_id}}",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"users",
+								"{{creator_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Who's Add to Collection (detail media)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Ada collected_by\", () => pm.expect(pm.response.json().data.collected_by).to.be.an(\"array\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media/{{media_id}}",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media",
+								"{{media_id}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					}
+				},
+				{
+					"name": "Delete Media",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media/{{media_id}}",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media",
+								"{{media_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Media - Sudah Terhapus (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media/{{media_id}}",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media",
+								"{{media_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Media - Upload Test",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200 atau 404\", () => pm.expect([200, 404]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/media/{{media_upload_id}}",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"media",
+								"{{media_upload_id}}"
+							]
+						}
+					}
+				}
+			],
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{token_creator}}",
+						"type": "string"
+					}
+				]
+			}
+		},
+		{
+			"name": "Session (jalankan paling akhir)",
+			"item": [
+				{
+					"name": "Logout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.unset(\"token_user\");"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/auth/logout",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_user}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Me setelah Logout (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{web}}/auth/me",
+							"host": [
+								"{{web}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_user}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "web",
+			"value": "http://127.0.0.1:8000/api"
+		},
+		{
+			"key": "user_email",
+			"value": "fiqri@gmail.com"
+		},
+		{
+			"key": "creator_email",
+			"value": "creator@gmail.com"
+		},
+		{
+			"key": "password",
+			"value": "123456"
+		},
+		{
+			"key": "seed_media_id",
+			"value": "1"
+		},
+		{
+			"key": "token_user",
+			"value": ""
+		},
+		{
+			"key": "token_creator",
+			"value": ""
+		},
+		{
+			"key": "user_id",
+			"value": ""
+		},
+		{
+			"key": "creator_id",
+			"value": ""
+		},
+		{
+			"key": "media_id",
+			"value": ""
+		},
+		{
+			"key": "media_upload_id",
+			"value": ""
+		}
+	]
 }

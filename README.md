@@ -21,7 +21,7 @@ modul_4/
 ```bash
 cd backend
 composer install
-cp .env.example .env
+cp .env.example .env   # sesuaikan DB_DATABASE / DB_USERNAME / DB_PASSWORD (MySQL), buat database `modul_4` terlebih dahulu
 php artisan key:generate
 php artisan jwt:secret
 php artisan migrate --seed
@@ -56,7 +56,8 @@ Jalankan folder `frontend/` menggunakan server statis lokal pada port `3000` (mi
 | Role | Email | Password | Keterangan |
 | --- | --- | --- | --- |
 | `creator` | `creator@gmail.com` | `123456` | Dibuat otomatis oleh `CreatorSeeder` (akses penuh Creator Studio) |
-| `user` | Registrasi via `/api/auth/register` |  `123456`  | Default role `user` (tidak punya akses Creator Studio) |
+| `user` | `fiqri@gmail.com` | `123456` | Dibuat oleh `DatabaseSeeder` (tidak punya akses Creator Studio) |
+| `user` | Registrasi via `/api/auth/register` | sesuai input (min. 6 karakter) | Default role `user` |
 
 ## Dokumentasi Endpoint API
 | Method | Endpoint | Auth | Role | Deskripsi |
@@ -75,4 +76,22 @@ Jalankan folder `frontend/` menggunakan server statis lokal pada port `3000` (mi
 | `DELETE` | `/api/users/{user}/collection/{media}` | Ya (Bearer) | `user`, `creator` | Menghapus media dari koleksi pengguna |
 
 ## Postman Collection
-Web-D4.postman_collection.json
+File: `Web-D4.postman_collection.json` (37 request dengan test script).
+
+**Cara pakai**
+1. Jalankan backend (`php artisan serve`, port `8000`) dengan database sudah di-seed.
+2. Postman → **Import** → pilih `Web-D4.postman_collection.json`.
+3. Variabel collection sudah terisi: `web` (`http://127.0.0.1:8000/api`), `user_email`, `creator_email`, `password`, `seed_media_id`. Ubah di tab **Variables** bila perlu.
+4. Jalankan folder berurutan dari atas: **Auth** → **Public** → **User** → **Creator** → **Session** (atau **Run collection**).
+   - `Login User` dan `Login Creator` menyimpan token ke `token_user` / `token_creator` otomatis; folder User dan Creator memakai token masing-masing.
+   - `user_id`, `creator_id`, `media_id` diisi otomatis oleh test script.
+   - Request **Create Media (Upload Cover, form-data)**: pilih file gambar pada field `file_path` sebelum dikirim.
+   - **Session** (Logout) dijalankan paling akhir karena token user di-blacklist.
+
+| Folder | Isi |
+| --- | --- |
+| Auth | Register, validasi 422, login user/creator, login gagal 401, `me`, `me` tanpa token 401 |
+| Public | Daftar media, pagination, filter `title`, filter `type`, detail media, 404 |
+| User | Detail user, akses user lain 403, tambah koleksi (201/409/422/403), hapus koleksi (200/404) |
+| Creator | Create (JSON & upload), validasi 422, role `user` 403, tanpa token 401, update, detail kolektor, delete (200/404) |
+| Session | Logout dan `me` setelah logout 401 |
